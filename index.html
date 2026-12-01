@@ -83,7 +83,10 @@ input{width:100%;padding:12px;border-radius:10px;border:none;margin-bottom:10px;
 </div>
 
 <script>
-let tg = window.Telegram?.WebApp; if(tg) tg.expand();
+function goHome(){ window.scrollTo({top:0, behavior:'smooth'}); }
+function goEarn(){ document.getElementById('earnCard').scrollIntoView({behavior:'smooth'}); }
+function goRefer(){ document.getElementById('referCard').scrollIntoView({behavior:'smooth'}); }
+function goWallet(){ document.getElementById('walletCard').scrollIntoView({behavior:'smooth'}); }let tg = window.Telegram?.WebApp; if(tg) tg.expand();
 let bal = parseFloat(localStorage.getItem('bal')||0);
 let streak = parseInt(localStorage.getItem('streak')||0);
 let ads = parseInt(localStorage.getItem('ads')||0);
