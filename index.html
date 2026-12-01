@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DailyReward - Earn Daily</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src='//libtl.com/sdk.js' data-zone='12349878' data-sdk='show_12349878'></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#0f172a;color:white;padding:16px;padding-bottom:90px}
@@ -58,7 +59,7 @@ input{width:100%;padding:12px;border-radius:10px;border:none;margin-bottom:10px;
 
 <div class="card">
 <h3>🎬 Watch & Earn</h3><p>Watch a short ad and earn $0.20</p>
-<button class="btn green" onclick="watchAd()">▶ Watch Ad • Earn $0.20</button>
+<button class="btn green" id="watchBtn" onclick="watchAd()">▶ Watch Ad • Earn $0.20</button>
 </div>
 
 <div class="card">
@@ -101,7 +102,24 @@ if(lastCheck===today) return;
 bal+=0.50; streak++; lastCheck=today; addHist('Daily Check-in','+$0.50'); save(); alert('Success! You earned $0.50');
 }
 function watchAd(){
-bal+=0.20; ads++; addHist('Watched Ad','+$0.20'); save(); alert('Thanks for watching! You earned $0.20');
+  let btn = document.getElementById('watchBtn');
+  btn.innerText = '⏳ Loading Ad...';
+  btn.disabled = true;
+  // Monetag Rewarded Interstitial - Ad tak tak
+  if (typeof show_12349878 === 'function') {
+    show_12349878().then(() => {
+      // Ad en zawh ah chauh reward pe
+      bal+=0.20; ads++; addHist('Watched Ad','+$0.20'); save(); 
+      alert('Thanks for watching! You earned $0.20');
+      btn.innerText = '▶ Watch Ad • Earn $0.20'; btn.disabled = false;
+    }).catch(() => {
+      alert('Ad a lang thei lo, a hnu ah try leh rawh');
+      btn.innerText = '▶ Watch Ad • Earn $0.20'; btn.disabled = false;
+    });
+  } else {
+    alert('Ad SDK a la load lo, page refresh la try leh rawh');
+    btn.innerText = '▶ Watch Ad • Earn $0.20'; btn.disabled = false;
+  }
 }
 function copyRef(){let i=document.getElementById('refLink'); i.select(); document.execCommand('copy'); alert('Referral link copied!');}
 function withdraw(){
