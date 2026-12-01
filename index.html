@@ -75,8 +75,12 @@ input{width:100%;padding:12px;border-radius:10px;border:none;margin-bottom:10px;
 </div>
 
 <div class="card"><h3>📜 Recent Activity</h3><div id="history"><div class="list"><span>No activity yet</span><span>-</span></div></div></div>
-
-<div class="nav"><div class="active"><span>🏠</span>Home</div><div><span>🎬</span>Earn</div><div><span>👥</span>Refer</div><div><span>💰</span>Wallet</div></div>
+<div class="nav">
+<div class="active" onclick="goHome()"><span>🏠</span>Home</div>
+<div onclick="goEarn()"><span>🎬</span>Earn</div>
+<div onclick="goRefer()"><span>👥</span>Refer</div>
+<div onclick="goWallet()"><span>💰</span>Wallet</div>
+</div>
 
 <script>
 let tg = window.Telegram?.WebApp; if(tg) tg.expand();
