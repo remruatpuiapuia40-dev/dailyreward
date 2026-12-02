@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="monetag" content="50202a4aa8dd039587d38f63a0ad9938">
 <title>DailyReward - Earn Daily</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src='//libtl.com/sdk.js' data-zone='12349878' data-sdk='show_12349878'></script>
@@ -112,10 +113,8 @@ function watchAd(){
   let btn = document.getElementById('watchBtn');
   btn.innerText = '⏳ Loading Ad...';
   btn.disabled = true;
-  // Monetag Rewarded Interstitial - Ad tak tak
   if (typeof show_12349878 === 'function') {
     show_12349878().then(() => {
-      // Ad en zawh ah chauh reward pe
       bal+=0.20; ads++; addHist('Watched Ad','+$0.20'); save(); 
       alert('Thanks for watching! You earned $0.20');
       btn.innerText = '▶ Watch Ad • Earn $0.20'; btn.disabled = false;
