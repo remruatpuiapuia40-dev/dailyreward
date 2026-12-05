@@ -20,11 +20,12 @@ body{background:#0b0f2a;color:white;padding:15px;padding-bottom:90px}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#11163a;display:flex;justify-content:space-around;padding:10px 0}
 .nav div{text-align:center;font-size:12px;color:#888;cursor:pointer}.nav .active{color:white}
 .page{display:none}.page.active{display:block}
-input{width:100%;padding:12px;border-radius:10px;border:none;margin:8px 0;background:#0b0f2a;color:white}
+input,select{width:100%;padding:12px;border-radius:10px;border:none;margin:8px 0;background:#0b0f2a;color:white}
 video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-height:220px}
 .progress{height:8px;background:#222a55;border-radius:10px;overflow:hidden;margin:8px 0}
 .progress div{height:100%;width:0%;background:#22c55e;transition:width 0.5s}
 .limit-box{background:#2a1a00;border:1px solid #f59e0b;padding:10px;border-radius:10px;text-align:center;margin-bottom:12px;font-size:14px}
+.wd-pending{background:#2a1a00;border:1px solid #f59e0b;padding:12px;border-radius:10px;margin-top:10px;display:none}
 </style>
 </head>
 <body>
@@ -38,9 +39,24 @@ video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-heigh
 </div>
 <div id="page-earn" class="page"><div class="card"><b>▶️ Watch & Earn</b><p>Watch this full video and earn $0.0005</p><p style="color:#fbbf24">⚠️ Limit: 25 Ads per day per account</p><video id="adVideo" controls playsinline preload="metadata" poster="https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4"></video><div class="progress"><div id="bar"></div></div><p id="adMsg" style="text-align:center;color:#fff">Press Play and watch the full video</p><button class="btn purple" id="adBtn" onclick="startAd()" disabled>Watch Video First - $0.0005</button><p style="margin-top:8px;text-align:center">Button will unlock after video finishes</p><p id="limitMsg" style="text-align:center;color:#f87171;margin-top:8px"></p></div></div>
 <div id="page-refer" class="page"><div class="card"><b>👥 Referral Program</b><p>Invite friends and earn <b>15 per friend</b> ($0.15)</p><p>Friends invited: <b id="refCount">0</b> | Earned: <b id="refEarn">$0.00</b></p><input id="refLink" readonly value=""><button class="btn purple" onclick="copyRef()">Copy Referral Link</button><p id="refMsg" style="margin-top:8px;color:#4ade80"></p></div></div>
-<div id="page-wallet" class="page"><div class="card"><b>💳 Withdraw</b><p>Minimum withdraw $1.00</p><p>Account: <b id="walletUser">-</b></p><button class="btn green" onclick="withdraw()">Withdraw</button><p id="wdMsg" style="margin-top:8px"></p></div><div class="card"><b>🧾 Transaction History</b><p id="history">No transactions yet</p></div></div>
+<div id="page-wallet" class="page">
+<div class="card"><b>💳 Withdraw</b><p>Minimum withdraw <b>$40.00</b> | No maximum limit</p><p>Account: <b id="walletUser">-</b></p>
+<label style="font-size:13px;color:#aaa">Payment Method</label>
+<select id="wdMethod"><option value="UPI">UPI (GPay / PhonePe / Paytm)</option><option value="Bank">Bank Transfer</option><option value="USDT">USDT</option></select>
+<label style="font-size:13px;color:#aaa">UPI ID / Account Number / USDT Address</label>
+<input id="wdUPI" placeholder="e.g. 9876543210@okaxis">
+<label style="font-size:13px;color:#aaa">Your Name (as per UPI/Bank)</label>
+<input id="wdName" placeholder="Enter full name">
+<button class="btn green" onclick="withdraw()">Request Withdraw - Minimum $40</button>
+<p id="wdMsg" style="margin-top:8px"></p>
+<div id="wdPending" class="wd-pending"><b>⏳ Withdraw Pending</b><p id="wdPendingText" style="color:#fbbf24;font-size:13px"></p><p style="font-size:12px;color:#aaa">Admin will check within 24 hours.</p></div>
+</div>
+<div class="card"><b>🧾 Transaction History</b><p id="history">No transactions yet</p></div>
+</div>
 <div class="nav"><div id="nav-home" class="active" onclick="showPage('home')">🏠<br>Home</div><div id="nav-earn" onclick="showPage('earn')">▶️<br>Earn</div><div id="nav-refer" onclick="showPage('refer')">👥<br>Refer</div><div id="nav-wallet" onclick="showPage('wallet')">💰<br>Wallet</div></div>
 <script>
+var ADMIN_USERNAME = "the_doctor";
+var MIN_WITHDRAW = 40;
 var balance=0,refs=0,hist="",videoWatched=false,regClaimed="",currentUser="Guest",currentUserId="";
 var today=new Date().toDateString();
 var lastDate=localStorage.getItem('lastDate')||"";
@@ -65,6 +81,8 @@ document.getElementById('walletUser').innerText=userName+" ("+userId+")";
 document.getElementById('deviceId').innerText=deviceId;
 document.getElementById('refLink').value="https://remruatpuia40-dev.github.io/dailyreward/?ref="+userId;
 if(regClaimed==="yes"){document.getElementById('regBtn').disabled=true;document.getElementById('regBtn').innerText="✅ Already Claimed";document.getElementById('regMsg').innerText="You already claimed Register Bonus 5";}
+var wdPend=localStorage.getItem('wdPending_'+userId)||"";
+if(wdPend){document.getElementById('wdPending').style.display='block';document.getElementById('wdPendingText').innerText=wdPend;}
 update();
 }
 function claimRegister(){if(regClaimed==="yes"){return;}showMonetagAd();balance+=0.05;regClaimed="yes";localStorage.setItem('regClaimed_'+currentUserId,"yes");hist="Register Bonus 5 +$0.05\n"+hist;update();document.getElementById('regBtn').disabled=true;document.getElementById('regBtn').innerText="✅ Already Claimed";document.getElementById('regMsg').innerText="✅ 5 Bonus ($0.05) claimed!";}
@@ -78,7 +96,26 @@ var video=document.getElementById('adVideo');
 if(video){video.addEventListener('timeupdate',function(){if(video.duration){var pct=(video.currentTime/video.duration)*100;document.getElementById('bar').style.width=pct+"%";var left=Math.ceil(video.duration-video.currentTime);if(left>0&&!videoWatched){document.getElementById('adMsg').innerText="Watching... "+left+"s left";}}});video.addEventListener('ended',function(){videoWatched=true;document.getElementById('bar').style.width="100%";document.getElementById('adMsg').innerText="✅ Video finished! Now press Claim";var btn=document.getElementById('adBtn');btn.disabled=false;btn.innerText="Claim $0.0005";});}
 function startAd(){if(!canWatchAd())return;if(!videoWatched){video.play();return;}showMonetagAd();countAd();balance+=0.0005;hist="Watch Ad +$0.0005\n"+hist;update();document.getElementById('adMsg').innerText="✅ $0.0005 you earned! ("+adsToday+"/25 today)";document.getElementById('adBtn').innerText="Watch Again - $0.0005";document.getElementById('adBtn').disabled=true;videoWatched=false;video.currentTime=0;document.getElementById('bar').style.width="0%";setTimeout(function(){document.getElementById('adBtn').disabled=false;document.getElementById('adMsg').innerText="Play again to earn more";},2000);}
 function copyRef(){var c=document.getElementById('refLink');c.select();document.execCommand('copy');document.getElementById('refMsg').innerText="✅ Link copied!";}
-function withdraw(){if(balance<1){document.getElementById('wdMsg').innerText="❌ Need $1.00 to withdraw. You have $"+balance.toFixed(4);}else{balance=0;hist="";update();document.getElementById('wdMsg').innerText="✅ Withdraw request sent!";}}
+function withdraw(){
+var upi=document.getElementById('wdUPI').value.trim();
+var name=document.getElementById('wdName').value.trim();
+var method=document.getElementById('wdMethod').value;
+if(balance<MIN_WITHDRAW){document.getElementById('wdMsg').innerText="❌ Need $40.00 to withdraw. You have $"+balance.toFixed(4);return;}
+if(!upi){document.getElementById('wdMsg').innerText="❌ Please enter your UPI ID / Account Number";return;}
+if(!name){document.getElementById('wdMsg').innerText="❌ Please enter your full name";return;}
+if(localStorage.getItem('wdPending_'+currentUserId)){document.getElementById('wdMsg').innerText="❌ You already have a pending withdraw. Wait for admin approval.";return;}
+var amt=balance.toFixed(4);
+var msg="🔔 NEW WITHDRAW REQUEST\n\n👤 User: "+currentUser+"\n🆔 ID: "+currentUserId+"\n📱 Device: "+deviceId+"\n💰 Amount: $"+amt+" (No Max Limit)\n💳 Method: "+method+"\n🏦 UPI/Account: "+upi+"\n📝 Name: "+name+"\n📅 Date: "+new Date().toLocaleString();
+var pend="Amount: $"+amt+" | "+method+": "+upi+" | Name: "+name;
+localStorage.setItem('wdPending_'+currentUserId,pend);
+balance=0;hist="Withdraw Request -$"+amt+" (Pending)\n"+hist;update();
+document.getElementById('wdPending').style.display='block';
+document.getElementById('wdPendingText').innerText=pend;
+document.getElementById('wdMsg').innerText="✅ Request sent! Admin will pay within 24 hours. Send this message to admin now.";
+var tgMsg=encodeURIComponent(msg);
+window.open("https://t.me/"+ADMIN_USERNAME+"?text="+tgMsg,"_blank");
+try{if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.sendData(msg);}}catch(e){}
+}
 autoLogin();
 </script>
 </body>
