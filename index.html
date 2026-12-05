@@ -59,8 +59,8 @@ input{width:100%;padding:12px;border-radius:10px;border:none;margin-bottom:10px;
 </div>
 
 <div class="card" id="earnCard">
-<h3>🎬 Watch & Earn</h3><p>Watch a short ad and earn $0.20</p>
-<button class="btn green" id="watchBtn" onclick="watchAd()">▶ Watch Ad • Earn $0.20</button>
+<h3>🎬 Watch & Earn</h3><p>Watch a short ad and earn $0.010</p>
+<button class="btn green" id="watchBtn" onclick="watchAd()">▶ Watch Ad • Earn $0.010</button>
 </div>
 
 <div class="card" id="referCard">
@@ -96,10 +96,10 @@ let hist = JSON.parse(localStorage.getItem('hist')||'[]');
 function save(){localStorage.setItem('bal',bal);localStorage.setItem('streak',streak);localStorage.setItem('ads',ads);localStorage.setItem('lastCheck',lastCheck);localStorage.setItem('hist',JSON.stringify(hist));render();}
 function addHist(t,a){hist.unshift(t+' - '+a); if(hist.length>5) hist.pop();}
 function render(){
-document.getElementById('bal').innerText='$'+bal.toFixed(2);
+document.getElementById('bal').innerText='$'+bal.toFixed(3);
 document.getElementById('streak').innerText=streak;
 document.getElementById('ads').innerText=ads;
-document.getElementById('total').innerText='$'+bal.toFixed(2);
+document.getElementById('total').innerText='$'+bal.toFixed(3);
 let today=new Date().toDateString();
 if(lastCheck===today){document.getElementById('checkBtn').innerText='✅ Already Checked-in Today';document.getElementById('checkBtn').disabled=true;document.getElementById('checkMsg').innerText='You have already checked-in today. Come back tomorrow!';}
 document.getElementById('history').innerHTML = hist.length? hist.map(h=>`<div class="list"><span>${h.split(' - ')[0]}</span><b>${h.split(' - ')[1]}</b></div>`).join('') : '<div class="list"><span>No activity yet</span><span>-</span></div>';
@@ -115,23 +115,23 @@ function watchAd(){
   btn.disabled = true;
   if (typeof show_12349878 === 'function') {
     show_12349878().then(() => {
-      bal+=0.20; ads++; addHist('Watched Ad','+$0.20'); save(); 
-      alert('Thanks for watching! You earned $0.20');
-      btn.innerText = '▶ Watch Ad • Earn $0.20'; btn.disabled = false;
+      bal+=0.010; ads++; addHist('Watched Ad','+$0.010'); save(); k
+      alert('Thanks for watching! You earned $0.010');
+      btn.innerText = '▶ Watch Ad • Earn $0.010'; btn.disabled = false;
     }).catch(() => {
       alert('Ad a lang thei lo, a hnu ah try leh rawh');
-      btn.innerText = '▶ Watch Ad • Earn $0.20'; btn.disabled = false;
+      btn.innerText = '▶ Watch Ad • Earn $0.010'; btn.disabled = false;
     });
   } else {
     alert('Ad SDK a la load lo, page refresh la try leh rawh');
-    btn.innerText = '▶ Watch Ad • Earn $0.20'; btn.disabled = false;
+    btn.innerText = '▶ Watch Ad • Earn $0.010'; btn.disabled = false;
   }
 }
 function copyRef(){let i=document.getElementById('refLink'); i.select(); document.execCommand('copy'); alert('Referral link copied!');}
 function withdraw(){
-if(bal<80){alert('Minimum withdrawal is $80.00. Your balance: $'+bal.toFixed(2)); return;}
+if(bal<80){alert('Minimum withdrawal is $80.00. Your balance: $'+bal.toFixed(3)); return;}
 let p=document.getElementById('pay').value; if(!p){alert('Please enter payment details'); return;}
-alert('Withdrawal request of $'+bal.toFixed(2)+' sent! We will pay within 24 hours.'); bal=0; save();
+alert('Withdrawal request of $'+bal.toFixed(3)+' sent! We will pay within 24 hours.'); bal=0; save();
 }
 render();
 </script>
