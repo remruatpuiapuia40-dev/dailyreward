@@ -6,13 +6,14 @@
 <title>Daily Reward</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#0b0f2a;color:white;padding:15px;padding-bottom:80px}
+body{background:#0b0f2a;color:white;padding:15px;padding-bottom:90px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
 .balance{background:linear-gradient(90deg,#7b2ff7,#2f7bff);padding:20px;border-radius:15px;text-align:center;margin-bottom:15px}
 .balance h1{font-size:32px}
 .card{background:#151a3a;padding:15px;border-radius:15px;margin-bottom:12px}
 .card p{color:#aaa;font-size:13px;margin:5px 0 12px}
 .btn{width:100%;padding:13px;border:none;border-radius:10px;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
 .purple{background:#7b2ff7}
 .green{background:#22c55e}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#11163a;display:flex;justify-content:space-around;padding:10px 0}
@@ -21,6 +22,9 @@ body{background:#0b0f2a;color:white;padding:15px;padding-bottom:80px}
 .page{display:none}
 .page.active{display:block}
 input{width:100%;padding:12px;border-radius:10px;border:none;margin:8px 0;background:#0b0f2a;color:white}
+video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-height:220px}
+.progress{height:8px;background:#222a55;border-radius:10px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;width:0%;background:#22c55e;transition:width 0.5s}
 </style>
 </head>
 <body>
@@ -45,23 +49,32 @@ input{width:100%;padding:12px;border-radius:10px;border:none;margin:8px 0;backgr
   </div>
 </div>
 
-<!-- EARN -->
+<!-- EARN - VIDEO DIKTAK -->
 <div id="page-earn" class="page">
   <div class="card">
-    <b>▶️ Watch & Earn</b><p>Watch ads and earn rewards</p>
-    <button class="btn purple" id="adBtn" onclick="watchAd()">Watch Ad - $0.0005</button>
-    <p id="adMsg" style="margin-top:8px;color:#4ade80"></p>
+    <b>▶️ Watch & Earn</b><p>Watch this full video and earn $0.0005</p>
+
+    <video id="adVideo" controls playsinline preload="metadata" poster="https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217">
+      <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+      Your browser does not support video.
+    </video>
+
+    <div class="progress"><div id="bar"></div></div>
+    <p id="adMsg" style="text-align:center;color:#fff">Play press la, video en zo rawh</p>
+
+    <button class="btn purple" id="adBtn" onclick="startAd()" disabled>Watch Video First - $0.0005</button>
+    <p style="margin-top:8px;text-align:center">Video i en zawh ah button a lo in hawng ang</p>
   </div>
 </div>
 
 <!-- REFER -->
 <div id="page-refer" class="page">
   <div class="card">
-    <b>👥 Referral Program</b><p>Invite friends and earn <b>15 per friend</b> ( $0.15 )</p>
-    <p>Mi i sawm: <b id="refCount">0</b> | I hmuh tawh: <b id="refEarn">$0.00</b></p>
+    <b>👥 Referral Program</b><p>Invite friends and earn <b>15 per friend</b> ($0.15)</p>
+    <p>Friends invited: <b id="refCount">0</b> | Earned: <b id="refEarn">$0.00</b></p>
     <input id="refLink" readonly value="https://remruatpuia-dev.github.io/?ref=USER123">
     <button class="btn purple" onclick="copyRef()">Copy Referral Link</button>
-    <button class="btn green" style="margin-top:10px" onclick="testRefer()">Test: Mi 1 lo lut ( +15 )</button>
+    <button class="btn green" style="margin-top:10px" onclick="testRefer()">Test: 1 Friend Joined (+15)</button>
     <p id="refMsg" style="margin-top:8px;color:#4ade80"></p>
   </div>
 </div>
@@ -84,12 +97,13 @@ input{width:100%;padding:12px;border-radius:10px;border:none;margin:8px 0;backgr
 </div>
 
 <script>
-// *** HETAH I MONETAG LINK DIK TAK DAH RAWH - 1234567 hi entirna mai a ni ***
+// *** I MONETAG LINK DIK TAK - DUH CHUAN HETAH DAH RAWH ***
 var MONETAG_LINK = "https://otieu.com/4/1234567";
 
 var balance = parseFloat(localStorage.getItem('bal') || 0);
 var refs = parseInt(localStorage.getItem('refs') || 0);
 var hist = localStorage.getItem('hist') || "";
+var videoWatched = false;
 
 function update(){
   document.getElementById('bal').innerText = "$" + balance.toFixed(4);
@@ -113,40 +127,73 @@ function claim(amount, name){
   balance += amount;
   hist = name + " +$" + amount + "\n" + hist;
   update();
-  alert(name + " i hmu ta! +$" + amount);
+  alert(name + " claimed! +$" + amount);
 }
 
-function watchAd(){
-  document.getElementById('adMsg').innerText = "Ad hawng mek... 10 sec nghak rawh";
-  window.open(MONETAG_LINK, '_blank');
+// VIDEO LOGIC - DIKTAK
+var video = document.getElementById('adVideo');
+video.addEventListener('timeupdate', function(){
+  if(video.duration){
+    var pct = (video.currentTime / video.duration) * 100;
+    document.getElementById('bar').style.width = pct + "%";
+    var left = Math.ceil(video.duration - video.currentTime);
+    if(left > 0 && !videoWatched){
+      document.getElementById('adMsg').innerText = "Watching... " + left + "s left";
+    }
+  }
+});
+video.addEventListener('ended', function(){
+  videoWatched = true;
+  document.getElementById('bar').style.width = "100%";
+  document.getElementById('adMsg').innerText = "✅ Video finished! Now press Claim";
+  var btn = document.getElementById('adBtn');
+  btn.disabled = false;
+  btn.innerText = "Claim $0.0005";
+});
+
+function startAd(){
+  if(!videoWatched){
+    alert("Please watch the full video first!");
+    video.play();
+    return;
+  }
+  // Reward pek + Monetag link hawng (duh chuan)
+  balance += 0.0005;
+  hist = "Watch Ad +$0.0005\n" + hist;
+  update();
+  document.getElementById('adMsg').innerText = "✅ $0.0005 you earned!";
+  document.getElementById('adBtn').innerText = "Watch Again - $0.0005";
+  document.getElementById('adBtn').disabled = true;
+  videoWatched = false;
+  video.currentTime = 0;
+  document.getElementById('bar').style.width = "0%";
+  // Monetag pawh hawng duh chuan hemi line hi uncomment rawh:
+  // window.open(MONETAG_LINK, '_blank');
   setTimeout(function(){
-    balance += 0.0005;
-    hist = "Watch Ad +$0.0005\n" + hist;
-    update();
-    document.getElementById('adMsg').innerText = "✅ $0.0005 i hmu ta!";
-  }, 10000);
+    document.getElementById('adBtn').disabled = false;
+    document.getElementById('adMsg').innerText = "Play again to earn more";
+  }, 2000);
 }
 
 function copyRef(){
   var c = document.getElementById('refLink');
   c.select(); document.execCommand('copy');
-  document.getElementById('refMsg').innerText = "✅ Link copy a ni ta!";
+  document.getElementById('refMsg').innerText = "✅ Link copied!";
 }
 
 function testRefer(){
-  // Hei hi test na chauh - mi tak tak a lo luh chuan a pung ang
   refs += 1;
   balance += 0.15;
-  hist = "Referral Mi 1 +$0.15 (15)\n" + hist;
+  hist = "Referral 1 Friend +$0.15 (15)\n" + hist;
   update();
-  alert("Referral mi 1 a lo lut! +15 ( $0.15 ) i hmu ta!");
+  alert("1 Friend Joined! +15 ($0.15) you earned!");
 }
 
 function withdraw(){
   if(balance < 1){
-    document.getElementById('wdMsg').innerText = "❌ $1.00 a tlin phawt a ngai. Tunah $" + balance.toFixed(4) + " chauh i la nei.";
+    document.getElementById('wdMsg').innerText = "❌ Need $1.00 to withdraw. You have $" + balance.toFixed(4);
   } else {
-    alert("Withdraw request $" + balance.toFixed(2) + " thawn a ni ta!");
+    alert("Withdraw request $" + balance.toFixed(2) + " sent!");
     balance = 0; hist = ""; update();
   }
 }
