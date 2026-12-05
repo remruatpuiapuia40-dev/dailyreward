@@ -16,14 +16,10 @@ body{background:#0b0f2a;color:white;padding:15px;padding-bottom:90px}
 .card p{color:#aaa;font-size:13px;margin:5px 0 12px}
 .btn{width:100%;padding:13px;border:none;border-radius:10px;color:white;font-size:16px;font-weight:bold;cursor:pointer}
 .btn:disabled{opacity:0.5;cursor:not-allowed}
-.purple{background:#7b2ff7}
-.green{background:#22c55e}
-.orange{background:#f59e0b}
+.purple{background:#7b2ff7}.green{background:#22c55e}.orange{background:#f59e0b}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#11163a;display:flex;justify-content:space-around;padding:10px 0}
-.nav div{text-align:center;font-size:12px;color:#888;cursor:pointer}
-.nav .active{color:white}
-.page{display:none}
-.page.active{display:block}
+.nav div{text-align:center;font-size:12px;color:#888;cursor:pointer}.nav .active{color:white}
+.page{display:none}.page.active{display:block}
 input{width:100%;padding:12px;border-radius:10px;border:none;margin:8px 0;background:#0b0f2a;color:white}
 video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-height:220px}
 .progress{height:8px;background:#222a55;border-radius:10px;overflow:hidden;margin:8px 0}
@@ -32,138 +28,58 @@ video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-heigh
 </style>
 </head>
 <body>
-
 <div class="top"><div>👋 Hello, <b id="userName">Loading...</b></div><div>🌐 EN | ID: <span id="userIdShow">-</span></div></div>
-
-<div class="balance">
-<div>💰 Total Balance</div>
-<h1 id="bal">$0.0000</h1>
-<div id="bal2">$0.0000 USD</div>
-</div>
-
+<div class="balance"><div>💰 Total Balance</div><h1 id="bal">$0.0000</h1><div id="bal2">$0.0000 USD</div></div>
 <div class="limit-box">📊 Ads Today: <b id="adsToday">0 / 25</b> | Device: <b id="deviceId">-</b></div>
-
 <div id="page-home" class="page active">
-  <div class="card" style="border:1px solid #f59e0b">
-    <b>🎉 Register Bonus - 5 ($0.05)</b><p>New user bonus - One time only per account</p>
-    <button class="btn orange" id="regBtn" onclick="claimRegister()">Claim 5 Bonus ($0.05)</button>
-    <p id="regMsg" style="text-align:center;color:#4ade80"></p>
-  </div>
-  <div class="card"><b>📅 Daily Check-In</b><p>Claim your daily reward</p><button class="btn purple" onclick="claim(0.01,'Daily Check-In')">Claim $0.01</button></div>
-  <div class="card"><b>🎁 Daily Bonus</b><p>Come back every day</p><button class="btn green" onclick="claim(0.005,'Daily Bonus')">Claim Bonus</button></div>
+<div class="card" style="border:1px solid #f59e0b"><b>🎉 Register Bonus - 5 ($0.05)</b><p>New user bonus - One time only per account</p><button class="btn orange" id="regBtn" onclick="claimRegister()">Claim 5 Bonus ($0.05)</button><p id="regMsg" style="text-align:center;color:#4ade80"></p></div>
+<div class="card"><b>📅 Daily Check-In</b><p>Claim your daily reward</p><button class="btn purple" onclick="claim(0.01,'Daily Check-In')">Claim $0.01</button></div>
+<div class="card"><b>🎁 Daily Bonus</b><p>Come back every day</p><button class="btn green" onclick="claim(0.005,'Daily Bonus')">Claim Bonus</button></div>
 </div>
-
-<div id="page-earn" class="page">
-  <div class="card">
-    <b>▶️ Watch & Earn</b><p>Watch this full video and earn $0.0005</p>
-    <p style="color:#fbbf24">⚠️ Limit: 25 Ads per day per account</p>
-    <video id="adVideo" controls playsinline preload="metadata" poster="https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4"></video>
-    <div class="progress"><div id="bar"></div></div>
-    <p id="adMsg" style="text-align:center;color:#fff">Press Play and watch the full video</p>
-    <button class="btn purple" id="adBtn" onclick="startAd()" disabled>Watch Video First - $0.0005</button>
-    <p style="margin-top:8px;text-align:center">Button will unlock after video finishes</p>
-    <p id="limitMsg" style="text-align:center;color:#f87171;margin-top:8px"></p>
-  </div>
-</div>
-
-<div id="page-refer" class="page">
-  <div class="card">
-    <b>👥 Referral Program</b><p>Invite friends and earn <b>15 per friend</b> ($0.15)</p>
-    <p>Friends invited: <b id="refCount">0</b> | Earned: <b id="refEarn">$0.00</b></p>
-    <input id="refLink" readonly value="">
-    <button class="btn purple" onclick="copyRef()">Copy Referral Link</button>
-    <p id="refMsg" style="margin-top:8px;color:#4ade80"></p>
-  </div>
-</div>
-
-<div id="page-wallet" class="page">
-  <div class="card"><b>💳 Withdraw</b><p>Minimum withdraw $1.00</p><p>Account: <b id="walletUser">-</b></p><button class="btn green" onclick="withdraw()">Withdraw</button><p id="wdMsg" style="margin-top:8px"></p></div>
-  <div class="card"><b>🧾 Transaction History</b><p id="history">No transactions yet</p></div>
-</div>
-
-<div class="nav">
-  <div id="nav-home" class="active" onclick="showPage('home')">🏠<br>Home</div>
-  <div id="nav-earn" onclick="showPage('earn')">▶️<br>Earn</div>
-  <div id="nav-refer" onclick="showPage('refer')">👥<br>Refer</div>
-  <div id="nav-wallet" onclick="showPage('wallet')">💰<br>Wallet</div>
-</div>
-
+<div id="page-earn" class="page"><div class="card"><b>▶️ Watch & Earn</b><p>Watch this full video and earn $0.0005</p><p style="color:#fbbf24">⚠️ Limit: 25 Ads per day per account</p><video id="adVideo" controls playsinline preload="metadata" poster="https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4"></video><div class="progress"><div id="bar"></div></div><p id="adMsg" style="text-align:center;color:#fff">Press Play and watch the full video</p><button class="btn purple" id="adBtn" onclick="startAd()" disabled>Watch Video First - $0.0005</button><p style="margin-top:8px;text-align:center">Button will unlock after video finishes</p><p id="limitMsg" style="text-align:center;color:#f87171;margin-top:8px"></p></div></div>
+<div id="page-refer" class="page"><div class="card"><b>👥 Referral Program</b><p>Invite friends and earn <b>15 per friend</b> ($0.15)</p><p>Friends invited: <b id="refCount">0</b> | Earned: <b id="refEarn">$0.00</b></p><input id="refLink" readonly value=""><button class="btn purple" onclick="copyRef()">Copy Referral Link</button><p id="refMsg" style="margin-top:8px;color:#4ade80"></p></div></div>
+<div id="page-wallet" class="page"><div class="card"><b>💳 Withdraw</b><p>Minimum withdraw $1.00</p><p>Account: <b id="walletUser">-</b></p><button class="btn green" onclick="withdraw()">Withdraw</button><p id="wdMsg" style="margin-top:8px"></p></div><div class="card"><b>🧾 Transaction History</b><p id="history">No transactions yet</p></div></div>
+<div class="nav"><div id="nav-home" class="active" onclick="showPage('home')">🏠<br>Home</div><div id="nav-earn" onclick="showPage('earn')">▶️<br>Earn</div><div id="nav-refer" onclick="showPage('refer')">👥<br>Refer</div><div id="nav-wallet" onclick="showPage('wallet')">💰<br>Wallet</div></div>
 <script>
-var balance = 0, refs = 0, hist = "", videoWatched = false, regClaimed = "", currentUser = "Guest", currentUserId = "";
-var today = new Date().toDateString();
-var lastDate = localStorage.getItem('lastDate') || "";
-var adsToday = parseInt(localStorage.getItem('adsToday') || 0);
-if(lastDate !== today){ adsToday = 0; localStorage.setItem('adsToday',0); localStorage.setItem('lastDate',today); }
-var deviceId = localStorage.getItem('deviceId');
-if(!deviceId){ deviceId = 'DEV-' + Math.random().toString(36).substr(2,6).toUpperCase(); localStorage.setItem('deviceId', deviceId); }
-
-// --- AUTO LOGIN - Button hmeh ngai lo, hawng rualin lut nghal ---
+var balance=0,refs=0,hist="",videoWatched=false,regClaimed="",currentUser="Guest",currentUserId="";
+var today=new Date().toDateString();
+var lastDate=localStorage.getItem('lastDate')||"";
+var adsToday=parseInt(localStorage.getItem('adsToday')||0);
+if(lastDate!==today){adsToday=0;localStorage.setItem('adsToday',0);localStorage.setItem('lastDate',today);}
+var deviceId=localStorage.getItem('deviceId');
+if(!deviceId){deviceId='DEV-'+Math.random().toString(36).substr(2,6).toUpperCase();localStorage.setItem('deviceId',deviceId);}
 function autoLogin(){
-  var userId = deviceId;
-  var userName = "Guest-" + deviceId;
-  try{
-    if(window.Telegram && window.Telegram.WebApp){
-      var tg = window.Telegram.WebApp;
-      tg.ready(); tg.expand();
-      var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if(u){
-        userId = u.id.toString();
-        userName = u.first_name + (u.last_name ? " " + u.last_name : "");
-      }
-    }
-  }catch(e){}
-  // Hmasa a login tawh chuan kha mi kha hmang
-  var savedId = localStorage.getItem('tg_userId');
-  var savedName = localStorage.getItem('tg_userName');
-  if(savedId && savedName){ userId = savedId; userName = savedName; }
-
-  currentUserId = userId; currentUser = userName;
-  localStorage.setItem('tg_userId', userId);
-  localStorage.setItem('tg_userName', userName);
-  balance = parseFloat(localStorage.getItem('bal_' + userId) || 0);
-  refs = parseInt(localStorage.getItem('refs_' + userId) || 0);
-  hist = localStorage.getItem('hist_' + userId) || "";
-  regClaimed = localStorage.getItem('regClaimed_' + userId) || "";
-  document.getElementById('userName').innerText = userName;
-  document.getElementById('userIdShow').innerText = userId;
-  document.getElementById('walletUser').innerText = userName + " (" + userId + ")";
-  document.getElementById('deviceId').innerText = deviceId;
-  document.getElementById('refLink').value = "https://remruatpuia40-dev.github.io/?ref=" + userId;
-  if(regClaimed === "yes"){
-    document.getElementById('regBtn').disabled = true;
-    document.getElementById('regBtn').innerText = "✅ Already Claimed";
-    document.getElementById('regMsg').innerText = "You already claimed Register Bonus 5";
-  }
-  update();
+var userId=deviceId;var userName="Guest-"+deviceId;
+try{if(window.Telegram&&window.Telegram.WebApp){var tg=window.Telegram.WebApp;tg.ready();tg.expand();var u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u){userId=u.id.toString();userName=u.first_name+(u.last_name?" "+u.last_name:"");}}}catch(e){}
+var savedId=localStorage.getItem('tg_userId');var savedName=localStorage.getItem('tg_userName');
+if(savedId&&savedName){userId=savedId;userName=savedName;}
+currentUserId=userId;currentUser=userName;
+localStorage.setItem('tg_userId',userId);localStorage.setItem('tg_userName',userName);
+balance=parseFloat(localStorage.getItem('bal_'+userId)||0);
+refs=parseInt(localStorage.getItem('refs_'+userId)||0);
+hist=localStorage.getItem('hist_'+userId)||"";
+regClaimed=localStorage.getItem('regClaimed_'+userId)||"";
+document.getElementById('userName').innerText=userName;
+document.getElementById('userIdShow').innerText=userId;
+document.getElementById('walletUser').innerText=userName+" ("+userId+")";
+document.getElementById('deviceId').innerText=deviceId;
+document.getElementById('refLink').value="https://remruatpuia40-dev.github.io/?ref="+userId;
+if(regClaimed==="yes"){document.getElementById('regBtn').disabled=true;document.getElementById('regBtn').innerText="✅ Already Claimed";document.getElementById('regMsg').innerText="You already claimed Register Bonus 5";}
+update();
 }
+function claimRegister(){if(regClaimed==="yes"){return;}showMonetagAd();balance+=0.05;regClaimed="yes";localStorage.setItem('regClaimed_'+currentUserId,"yes");hist="Register Bonus 5 +$0.05\n"+hist;update();document.getElementById('regBtn').disabled=true;document.getElementById('regBtn').innerText="✅ Already Claimed";document.getElementById('regMsg').innerText="✅ 5 Bonus ($0.05) claimed!";}
+function canWatchAd(){if(adsToday>=25){var el=document.getElementById('limitMsg');if(el)el.innerText="❌ Daily limit reached! Come back tomorrow.";return false;}return true;}
+function countAd(){adsToday+=1;localStorage.setItem('adsToday',adsToday);localStorage.setItem('lastDate',today);update();}
+function showMonetagAd(){if(typeof show_12349878==='function'){show_12349878().then(function(){}).catch(function(e){});}}
+function update(){document.getElementById('bal').innerText="$"+balance.toFixed(4);document.getElementById('bal2').innerText="$"+balance.toFixed(4)+" USD";document.getElementById('refCount').innerText=refs;document.getElementById('refEarn').innerText="$"+(refs*0.15).toFixed(2);document.getElementById('history').innerText=hist||"No transactions yet";document.getElementById('adsToday').innerText=adsToday+" / 25";if(currentUserId){localStorage.setItem('bal_'+currentUserId,balance);localStorage.setItem('refs_'+currentUserId,refs);localStorage.setItem('hist_'+currentUserId,hist);}if(adsToday>=25){var el=document.getElementById('limitMsg');if(el)el.innerText="❌ Daily limit reached! Come back tomorrow.";}}
+function showPage(p){document.querySelectorAll('.page').forEach(function(e){e.classList.remove('active')});document.querySelectorAll('.nav div').forEach(function(e){e.classList.remove('active')});document.getElementById('page-'+p).classList.add('active');document.getElementById('nav-'+p).classList.add('active');}
+function claim(amount,name){if(!canWatchAd())return;showMonetagAd();countAd();balance+=amount;hist=name+" +$"+amount+"\n"+hist;update();}
+var video=document.getElementById('adVideo');
+if(video){video.addEventListener('timeupdate',function(){if(video.duration){var pct=(video.currentTime/video.duration)*100;document.getElementById('bar').style.width=pct+"%";var left=Math.ceil(video.duration-video.currentTime);if(left>0&&!videoWatched){document.getElementById('adMsg').innerText="Watching... "+left+"s left";}}});video.addEventListener('ended',function(){videoWatched=true;document.getElementById('bar').style.width="100%";document.getElementById('adMsg').innerText="✅ Video finished! Now press Claim";var btn=document.getElementById('adBtn');btn.disabled=false;btn.innerText="Claim $0.0005";});}
+function startAd(){if(!canWatchAd())return;if(!videoWatched){video.play();return;}showMonetagAd();countAd();balance+=0.0005;hist="Watch Ad +$0.0005\n"+hist;update();document.getElementById('adMsg').innerText="✅ $0.0005 you earned! ("+adsToday+"/25 today)";document.getElementById('adBtn').innerText="Watch Again - $0.0005";document.getElementById('adBtn').disabled=true;videoWatched=false;video.currentTime=0;document.getElementById('bar').style.width="0%";setTimeout(function(){document.getElementById('adBtn').disabled=false;document.getElementById('adMsg').innerText="Play again to earn more";},2000);}
+function copyRef(){var c=document.getElementById('refLink');c.select();document.execCommand('copy');document.getElementById('refMsg').innerText="✅ Link copied!";}
+function withdraw(){if(balance<1){document.getElementById('wdMsg').innerText="❌ Need $1.00 to withdraw. You have $"+balance.toFixed(4);}else{balance=0;hist="";update();document.getElementById('wdMsg').innerText="✅ Withdraw request sent!";}}
 autoLogin();
-
-function claimRegister(){
-  if(regClaimed === "yes"){ return; }
-  showMonetagAd();
-  balance += 0.05; regClaimed = "yes";
-  localStorage.setItem('regClaimed_' + currentUserId, "yes");
-  hist = "Register Bonus 5 +$0.05\n" + hist;
-  update();
-  document.getElementById('regBtn').disabled = true;
-  document.getElementById('regBtn').innerText = "✅ Already Claimed";
-  document.getElementById('regMsg').innerText = "✅ 5 Bonus ($0.05) claimed!";
-}
-function canWatchAd(){
-  if(adsToday >= 25){
-    var el = document.getElementById('limitMsg');
-    if(el) el.innerText = "❌ Daily limit reached! Come back tomorrow.";
-    return false;
-  }
-  return true;
-}
-function countAd(){ adsToday += 1; localStorage.setItem('adsToday', adsToday); localStorage.setItem('lastDate', today); update(); }
-function showMonetagAd(){ if(typeof show_12349878 === 'function'){ show_12349878().then(function(){}).catch(function(e){}); } }
-function update(){
-  document.getElementById('bal').innerText = "$" + balance.toFixed(4);
-  document.getElementById('bal2').innerText = "$" + balance.toFixed(4) + " USD";
-  document.getElementById('refCount').innerText = refs;
-  document.getElementById('refEarn').innerText = "$" + (refs * 0.15).toFixed(2);
-  document.getElementById('history').innerText = hist || "No transactions yet";
-  document.getElementById('adsToday').innerText = adsToday + " / 25";
-  if(currentUserId){ localStorage.setItem('bal_' + currentUserId, balance); localStorage.setItem
+</script>
+</body>
+</html>
