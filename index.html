@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Daily Reward</title>
+<script src='//libtl.com/sdk.js' data-zone='12349878' data-sdk='show_12349878'></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#0b0f2a;color:white;padding:15px;padding-bottom:90px}
@@ -49,19 +50,15 @@ video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-heigh
   </div>
 </div>
 
-<!-- EARN - VIDEO DIKTAK -->
+<!-- EARN -->
 <div id="page-earn" class="page">
   <div class="card">
-    <b>▶️ Watch & Earn</b><p>Watch this full video and earn $0.0005</p>
-
+    <b>▶️ Watch & Earn</b><p>Watch Ad and earn $0.0005</p>
     <video id="adVideo" controls playsinline preload="metadata" poster="https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217">
       <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-      Your browser does not support video.
     </video>
-
     <div class="progress"><div id="bar"></div></div>
     <p id="adMsg" style="text-align:center;color:#fff">Play press la, video en zo rawh</p>
-
     <button class="btn purple" id="adBtn" onclick="startAd()" disabled>Watch Video First - $0.0005</button>
     <p style="margin-top:8px;text-align:center">Video i en zawh ah button a lo in hawng ang</p>
   </div>
@@ -97,13 +94,18 @@ video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-heigh
 </div>
 
 <script>
-// *** I MONETAG LINK DIK TAK - DUH CHUAN HETAH DAH RAWH ***
-var MONETAG_LINK = "https://otieu.com/4/1234567";
-
 var balance = parseFloat(localStorage.getItem('bal') || 0);
 var refs = parseInt(localStorage.getItem('refs') || 0);
 var hist = localStorage.getItem('hist') || "";
 var videoWatched = false;
+
+function showMonetagAd(){
+  if(typeof show_12349878 === 'function'){
+    show_12349878().then(function(){
+      console.log('Ad shown');
+    }).catch(function(e){ console.log(e); });
+  }
+}
 
 function update(){
   document.getElementById('bal').innerText = "$" + balance.toFixed(4);
@@ -124,13 +126,13 @@ function showPage(p){
 }
 
 function claim(amount, name){
+  showMonetagAd();
   balance += amount;
   hist = name + " +$" + amount + "\n" + hist;
   update();
   alert(name + " claimed! +$" + amount);
 }
 
-// VIDEO LOGIC - DIKTAK
 var video = document.getElementById('adVideo');
 video.addEventListener('timeupdate', function(){
   if(video.duration){
@@ -157,7 +159,7 @@ function startAd(){
     video.play();
     return;
   }
-  // Reward pek + Monetag link hawng (duh chuan)
+  showMonetagAd();
   balance += 0.0005;
   hist = "Watch Ad +$0.0005\n" + hist;
   update();
@@ -167,8 +169,6 @@ function startAd(){
   videoWatched = false;
   video.currentTime = 0;
   document.getElementById('bar').style.width = "0%";
-  // Monetag pawh hawng duh chuan hemi line hi uncomment rawh:
-  // window.open(MONETAG_LINK, '_blank');
   setTimeout(function(){
     document.getElementById('adBtn').disabled = false;
     document.getElementById('adMsg').innerText = "Play again to earn more";
@@ -180,7 +180,6 @@ function copyRef(){
   c.select(); document.execCommand('copy');
   document.getElementById('refMsg').innerText = "✅ Link copied!";
 }
-
 function testRefer(){
   refs += 1;
   balance += 0.15;
@@ -188,7 +187,6 @@ function testRefer(){
   update();
   alert("1 Friend Joined! +15 ($0.15) you earned!");
 }
-
 function withdraw(){
   if(balance < 1){
     document.getElementById('wdMsg').innerText = "❌ Need $1.00 to withdraw. You have $" + balance.toFixed(4);
