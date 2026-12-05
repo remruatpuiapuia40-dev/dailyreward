@@ -26,6 +26,7 @@ input{width:100%;padding:12px;border-radius:10px;border:none;margin:8px 0;backgr
 video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-height:220px}
 .progress{height:8px;background:#222a55;border-radius:10px;overflow:hidden;margin:8px 0}
 .progress div{height:100%;width:0%;background:#22c55e;transition:width 0.5s}
+.limit-box{background:#2a1a00;border:1px solid #f59e0b;padding:10px;border-radius:10px;text-align:center;margin-bottom:12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -38,7 +39,8 @@ video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-heigh
 <div id="bal2">$0.0000 USD</div>
 </div>
 
-<!-- HOME -->
+<div class="limit-box">📊 Ads Today: <b id="adsToday">0 / 25</b> | Device: <b id="deviceId">-</b></div>
+
 <div id="page-home" class="page active">
   <div class="card">
     <b>📅 Daily Check-In</b><p>Claim your daily reward</p>
@@ -50,10 +52,10 @@ video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-heigh
   </div>
 </div>
 
-<!-- EARN -->
 <div id="page-earn" class="page">
   <div class="card">
     <b>▶️ Watch & Earn</b><p>Watch this full video and earn $0.0005</p>
+    <p style="color:#fbbf24">⚠️ Limit: 25 Ads per day per device</p>
     <video id="adVideo" controls playsinline preload="metadata" poster="https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217">
       <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
       Your browser does not support video.
@@ -62,22 +64,20 @@ video{width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-heigh
     <p id="adMsg" style="text-align:center;color:#fff">Press Play and watch the full video</p>
     <button class="btn purple" id="adBtn" onclick="startAd()" disabled>Watch Video First - $0.0005</button>
     <p style="margin-top:8px;text-align:center">Button will unlock after video finishes</p>
+    <p id="limitMsg" style="text-align:center;color:#f87171;margin-top:8px"></p>
   </div>
 </div>
 
-<!-- REFER -->
 <div id="page-refer" class="page">
   <div class="card">
     <b>👥 Referral Program</b><p>Invite friends and earn <b>15 per friend</b> ($0.15)</p>
     <p>Friends invited: <b id="refCount">0</b> | Earned: <b id="refEarn">$0.00</b></p>
-    <input id="refLink" readonly value="https://remruatpuia-dev.github.io/?ref=USER123">
+    <input id="refLink" readonly value="https://remruatpuia40-dev.github.io/?ref=USER123">
     <button class="btn purple" onclick="copyRef()">Copy Referral Link</button>
-    <button class="btn green" style="margin-top:10px" onclick="testRefer()">Test: 1 Friend Joined (+15)</button>
     <p id="refMsg" style="margin-top:8px;color:#4ade80"></p>
   </div>
 </div>
 
-<!-- WALLET -->
 <div id="page-wallet" class="page">
   <div class="card">
     <b>💳 Withdraw</b><p>Minimum withdraw $1.00</p>
@@ -100,6 +100,38 @@ var refs = parseInt(localStorage.getItem('refs') || 0);
 var hist = localStorage.getItem('hist') || "";
 var videoWatched = false;
 
+var today = new Date().toDateString();
+var lastDate = localStorage.getItem('lastDate') || "";
+var adsToday = parseInt(localStorage.getItem('adsToday') || 0);
+
+if(lastDate !== today){
+  adsToday = 0;
+  localStorage.setItem('adsToday', 0);
+  localStorage.setItem('lastDate', today);
+}
+
+var deviceId = localStorage.getItem('deviceId');
+if(!deviceId){
+  deviceId = 'DEV-' + Math.random().toString(36).substr(2,6).toUpperCase();
+  localStorage.setItem('deviceId', deviceId);
+}
+document.getElementById('deviceId').innerText = deviceId;
+
+function canWatchAd(){
+  if(adsToday >= 25){
+    document.getElementById('limitMsg').innerText = "❌ Daily limit reached! You watched 25 ads today. Come back tomorrow.";
+    alert("Daily limit reached! 25/25 ads watched. Come back tomorrow.");
+    return false;
+  }
+  return true;
+}
+function countAd(){
+  adsToday += 1;
+  localStorage.setItem('adsToday', adsToday);
+  localStorage.setItem('lastDate', today);
+  update();
+}
+
 function showMonetagAd(){
   if(typeof show_12349878 === 'function'){
     show_12349878().then(function(){ console.log('Ad shown'); }).catch(function(e){ console.log(e); });
@@ -108,4 +140,94 @@ function showMonetagAd(){
 
 function update(){
   document.getElementById('bal').innerText = "$" + balance.toFixed(4);
-  document.getElementById('bal2').innerText = "$" + balance.toFixed(4)
+  document.getElementById('bal2').innerText = "$" + balance.toFixed(4) + " USD";
+  document.getElementById('refCount').innerText = refs;
+  document.getElementById('refEarn').innerText = "$" + (refs * 0.15).toFixed(2);
+  document.getElementById('history').innerText = hist || "No transactions yet";
+  document.getElementById('adsToday').innerText = adsToday + " / 25";
+  localStorage.setItem('bal', balance);
+  localStorage.setItem('refs', refs);
+  localStorage.setItem('hist', hist);
+  if(adsToday >= 25){
+    document.getElementById('limitMsg').innerText = "❌ Daily limit reached! Come back tomorrow.";
+  }
+}
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.nav div').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('nav-'+p).classList.add('active');
+}
+
+function claim(amount, name){
+  if(!canWatchAd()) return;
+  showMonetagAd();
+  countAd();
+  balance += amount;
+  hist = name + " +$" + amount + "\n" + hist;
+  update();
+  alert(name + " claimed! +$" + amount + " | Ads today: " + adsToday + "/25");
+}
+
+var video = document.getElementById('adVideo');
+video.addEventListener('timeupdate', function(){
+  if(video.duration){
+    var pct = (video.currentTime / video.duration) * 100;
+    document.getElementById('bar').style.width = pct + "%";
+    var left = Math.ceil(video.duration - video.currentTime);
+    if(left > 0 && !videoWatched){
+      document.getElementById('adMsg').innerText = "Watching... " + left + "s left";
+    }
+  }
+});
+video.addEventListener('ended', function(){
+  videoWatched = true;
+  document.getElementById('bar').style.width = "100%";
+  document.getElementById('adMsg').innerText = "✅ Video finished! Now press Claim";
+  var btn = document.getElementById('adBtn');
+  btn.disabled = false;
+  btn.innerText = "Claim $0.0005";
+});
+
+function startAd(){
+  if(!canWatchAd()) return;
+  if(!videoWatched){
+    alert("Please watch the full video first!");
+    video.play();
+    return;
+  }
+  showMonetagAd();
+  countAd();
+  balance += 0.0005;
+  hist = "Watch Ad +$0.0005\n" + hist;
+  update();
+  document.getElementById('adMsg').innerText = "✅ $0.0005 you earned! (" + adsToday + "/25 today)";
+  document.getElementById('adBtn').innerText = "Watch Again - $0.0005";
+  document.getElementById('adBtn').disabled = true;
+  videoWatched = false;
+  video.currentTime = 0;
+  document.getElementById('bar').style.width = "0%";
+  setTimeout(function(){
+    document.getElementById('adBtn').disabled = false;
+    document.getElementById('adMsg').innerText = "Play again to earn more";
+  }, 2000);
+}
+
+function copyRef(){
+  var c = document.getElementById('refLink');
+  c.select(); document.execCommand('copy');
+  document.getElementById('refMsg').innerText = "✅ Link copied!";
+}
+function withdraw(){
+  if(balance < 1){
+    document.getElementById('wdMsg').innerText = "❌ Need $1.00 to withdraw. You have $" + balance.toFixed(4);
+  } else {
+    alert("Withdraw request $" + balance.toFixed(2) + " sent! Device: " + deviceId);
+    balance = 0; hist = ""; update();
+  }
+}
+update();
+</script>
+</body>
+</html>
