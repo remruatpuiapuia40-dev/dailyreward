@@ -13,7 +13,7 @@ body{margin:0;font-family:sans-serif;background:#0f0f2d;color:white;padding:15px
 .card p{color:#aaa;font-size:13px;margin:0 0 10px 0}
 .btn{width:100%;padding:12px;border:none;border-radius:8px;background:#6a11cb;color:white;font-weight:bold;font-size:15px}
 .btn-green{background:#28a745}
-.btn:disabled{opacity:0.5}
+.input{width:100%;padding:10px;border-radius:8px;border:none;background:#2a2a4a;color:white;margin-bottom:10px;box-sizing:border-box}
 .page{display:none}
 .page.active{display:block}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#1a1a3a;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #333}
@@ -30,57 +30,60 @@ body{margin:0;font-family:sans-serif;background:#0f0f2d;color:white;padding:15px
 
 <div class="balance-box">
 <div>💰 Total Balance</div>
-<h1 id="balance">$0.0000</h1>
-<div id="balanceUsd">$0.0000 USD</div>
+<h1 id="bal">$0.0000</h1>
+<div id="bal2">0 Points</div>
 </div>
 
-<!-- HOME PAGE -->
+<!-- HOME -->
 <div id="page-home" class="page active">
   <div class="card">
     <h3>📅 Daily Check-in</h3>
     <p>Claim your daily reward</p>
-    <button class="btn" onclick="claim(0.01,this)">Claim $0.01</button>
+    <button class="btn" onclick="claim(10)">Claim 10 Points</button>
   </div>
   <div class="card">
     <h3>🎁 Daily Bonus</h3>
     <p>Come back every day</p>
-    <button class="btn btn-green" onclick="claim(0.005,this)">Claim Bonus</button>
+    <button class="btn btn-green" onclick="claim(5)">Claim 5 Points</button>
   </div>
 </div>
 
-<!-- EARN PAGE -->
+<!-- EARN -->
 <div id="page-earn" class="page">
   <div class="card">
     <h3>▶️ Watch & Earn</h3>
-    <p>Watch ads and earn rewards. Ad en zawh ah $0.0005 i hmu ang.</p>
-    <button class="btn" id="watchBtn" onclick="watchAd()">Watch Ad - $0.0005</button>
-    <p id="watchMsg" style="margin-top:10px;text-align:center"></p>
+    <p>Watch ad and earn 5 Points. Ad en zawh ah 15 sec nghak rawh.</p>
+    <button class="btn" onclick="watchAd()">Watch Ad - 5 Points</button>
+    <p id="adMsg" style="color:#7CFC00;margin-top:10px"></p>
   </div>
 </div>
 
-<!-- REFER PAGE -->
+<!-- REFER -->
 <div id="page-refer" class="page">
   <div class="card">
     <h3>👥 Referral Program</h3>
-    <p>Invite friends and earn $0.01 per friend</p>
-    <button class="btn" onclick="alert('I link: https://t.me/yourbot?start=123')">Invite Friends</button>
+    <p>Mi 1 i sawm in <b>15 Points</b> i hmu ang. Mi 1 tan 15 chiah.</p>
+    <p>I referral link:</p>
+    <input class="input" id="refLink" readonly value="https://remruatpuia40-dev.github.io/dailyreward/?ref=USER123">
+    <button class="btn" onclick="copyRef()">Copy Link</button>
+    <p style="margin-top:10px">I sawm tawh: <b id="refCount">0</b> mi | I hmuh tawh: <b id="refEarn">0</b> Points</p>
+    <button class="btn btn-green" onclick="testRefer()">Test - Mi 1 lo lut ang a ngai (Test)</button>
   </div>
 </div>
 
-<!-- WALLET PAGE -->
+<!-- WALLET -->
 <div id="page-wallet" class="page">
   <div class="card">
     <h3>💳 Withdraw</h3>
-    <p>Minimum withdraw $1.00</p>
+    <p>Minimum withdraw 1000 Points = $1.00</p>
     <button class="btn btn-green" onclick="withdraw()">Withdraw</button>
   </div>
   <div class="card">
-    <h3>📜 Transaction History</h3>
+    <h3>📜 History</h3>
     <p id="history">No transactions yet</p>
   </div>
 </div>
 
-<!-- BOTTOM NAV -->
 <div class="nav">
   <div id="nav-home" class="active" onclick="showPage('home')">🏠<br>Home</div>
   <div id="nav-earn" onclick="showPage('earn')">▶️<br>Earn</div>
@@ -89,61 +92,65 @@ body{margin:0;font-family:sans-serif;background:#0f0f2d;color:white;padding:15px
 </div>
 
 <script>
-// ===== TAH HIAN I MONETAG LINK DAH RAWH =====
-let MONETAG_LINK = "https://otieu.com/4/1234567"; // Hei hi i Monetag link dik tak in thlak rawh
-// =============================================
+// ===== HETAH I MONETAG LINK TAK DAH RAWH =====
+// Tunah hian i thlalak ami lem ka dah a. 1234567 hi i Monetag ID tak in thlak rawh.
+let MONETAG_LINK = "https://otieu.com/4/1234567";
 
-let balance = parseFloat(localStorage.getItem('balance') || 0);
-function updateBalance(){
-  document.getElementById('balance').innerText = '$' + balance.toFixed(4);
-  document.getElementById('balanceUsd').innerText = '$' + balance.toFixed(4) + ' USD';
-  localStorage.setItem('balance', balance);
+let balance = parseInt(localStorage.getItem('bal') || '0');
+let refs = parseInt(localStorage.getItem('refs') || '0');
+let refEarn = parseInt(localStorage.getItem('refEarn') || '0');
+
+function update(){
+  document.getElementById('bal').innerText = "$" + (balance/1000).toFixed(4);
+  document.getElementById('bal2').innerText = balance + " Points";
+  document.getElementById('refCount').innerText = refs;
+  document.getElementById('refEarn').innerText = refEarn;
+  localStorage.setItem('bal', balance);
+  localStorage.setItem('refs', refs);
+  localStorage.setItem('refEarn', refEarn);
 }
-updateBalance();
-
-function claim(amount, btn){
-  balance += amount;
-  updateBalance();
-  btn.innerText = 'Claimed ✓';
-  btn.disabled = true;
-  alert('+$' + amount.toFixed(4) + ' i hmu ta!');
-}
-
-function watchAd(){
-  let btn = document.getElementById('watchBtn');
-  let msg = document.getElementById('watchMsg');
-  // 1. Ad hawng rawh
-  window.open(MONETAG_LINK, '_blank');
-  // 2. Second 15 chhung nghak
-  btn.disabled = true;
-  let sec = 15;
-  msg.innerText = 'Ad en mek... ' + sec + 's';
-  let timer = setInterval(()=>{
-    sec--;
-    msg.innerText = 'Ad en mek... ' + sec + 's';
-    if(sec <= 0){
-      clearInterval(timer);
-      balance += 0.0005;
-      updateBalance();
-      msg.innerText = '+$0.0005 i hmu ta! ✓';
-      btn.disabled = false;
-      btn.innerText = 'Watch Again - $0.0005';
-    }
-  }, 1000);
-}
-
-function withdraw(){
-  if(balance < 1){ alert('Balance $1 a tlin lo. Tunah $' + balance.toFixed(4) + ' chauh i nei.'); return; }
-  alert('Withdraw request a lut tawh! Admin in a lo check ang.');
-}
-
 function showPage(p){
   document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
   document.getElementById('page-'+p).classList.add('active');
   document.querySelectorAll('.nav div').forEach(e=>e.classList.remove('active'));
   document.getElementById('nav-'+p).classList.add('active');
 }
+function claim(pts){
+  balance += pts;
+  update();
+  alert(pts + " Points i hmu ta!");
+}
+function watchAd(){
+  if(MONETAG_LINK.includes("1234567")){
+    alert("Monetag ID tak i la dah lo! 1234567 hi i ID tak in thlak hmasa rawh.");
+  }
+  window.open(MONETAG_LINK, '_blank');
+  document.getElementById('adMsg').innerText = "Ad i en mek... 15 sec hnu ah 5 Points i hmu ang.";
+  setTimeout(()=>{
+    balance += 5;
+    update();
+    document.getElementById('adMsg').innerText = "5 Points i hmu ta!";
+  }, 15000);
+}
+function copyRef(){
+  let el = document.getElementById('refLink');
+  el.select(); document.execCommand('copy');
+  alert("Link copy a ni ta!");
+}
+function testRefer(){
+  // Mi 1 lo lut ang a ngai - 15 Points a pun ang
+  refs += 1;
+  refEarn += 15;
+  balance += 15;
+  update();
+  alert("Mi 1 i sawm a, 15 Points i hmu ta!");
+}
+function withdraw(){
+  if(balance < 1000){ alert("1000 Points a tlin lo. Tunah " + balance + " chauh i nei."); return; }
+  alert("Withdraw request a kal ta! " + (balance/1000) + " $");
+  balance = 0; update();
+}
+update();
 </script>
-
 </body>
 </html>
